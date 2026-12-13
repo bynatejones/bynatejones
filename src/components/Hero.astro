@@ -53,6 +53,13 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 		flex: none;
 	}
 
+	/* Trim the text boxes to the letters (cap height to baseline), so the --space-4 gaps are the
+	   gaps you see; without it the all-caps name leaves empty descender space below it. */
+	.title,
+	.tagline {
+		text-box: trim-both cap alphabetic;
+	}
+
 	.title {
 		overflow-wrap: anywhere;
 		white-space: pre-line;
@@ -85,6 +92,8 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 		.badge {
 			width: 3.5rem;
 			height: 3.5rem;
+			/* Taller than the trimmed name; let it overhang so it doesn't push the tagline down. */
+			margin-block: -0.375rem;
 		}
 
 		.start {

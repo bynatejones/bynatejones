@@ -169,9 +169,15 @@ import { credits, formatDate, typeCounts } from '../data/credits';
         z-index: 2;
         display: flex;
         flex-direction: column;
-        gap: var(--space-2);
+        gap: var(--space-3);
         padding-block: var(--space-2);
         background-color: var(--surface-page);
+    }
+
+    /* Trim text boxes to the letters so the gaps around them are the gaps you see. */
+    .credits .section-title,
+    .credits-status {
+        text-box: trim-both cap alphabetic;
     }
 
     .credits-toolbar[hidden] {
