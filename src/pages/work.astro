@@ -2,72 +2,135 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-import ContactCTA from '../components/ContactCTA.astro';
 import Hero from '../components/Hero.astro';
-import { portfolio } from '../data/portfolio';
+import { projects } from '../data/portfolio';
 
-// Thumbnail widths and the grid's real column width, so browsers pick the smallest file that fits.
+// Thumbnail widths. Each still keeps its real aspect ratio, so its displayed width is
+// aspect * the row height (--row-h in the styles below; 260px at the largest size).
 const widths = [400, 600, 800, 1200];
-const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem), calc(100vw - 3rem)';
+const rowHeight = 240;
+
+// Per-aspect-ratio CSS variable, emitted as a rule per ratio instead of inline styles.
+const ratio = ({ width, height }: { width: number; height: number }) => Math.round((width / height) * 1000);
+const ratios = [...new Set(projects.flatMap((p) => p.stills.map((s) => ratio(s.image))))];
+const ratioRules = ratios.map((r) => `.ar-${r}{--ar:${r / 1000}}`).join('');
+
+let index = 0;
 ---
 
 <BaseLayout title="Portfolio | Nate Jones" description="Cinematography stills by Nate Jones, ICG 600 1st AC and DP based in Los Angeles.">
-	<div class="stack gap-20">
-		<main class="wrapper center stack gap-8">
-			<Hero title="Portfolio" tagline="" align="start" />
+	<style is:inline set:html={ratioRules}></style>
+	<main class="wrapper center stack gap-8">
+		<Hero title="Portfolio" tagline="" align="start" />
 
-			<ul class="portfolio-grid">
-				{
-					portfolio.map(({ image, alt }, i) => (
-						<li>
-							<a class="portfolio-link" href={image.src} data-width={image.width} data-height={image.height}>
-								<Image
-									class="portfolio-img"
-									src={image}
-									alt={alt}
-									width={1200}
-									height={800}
-									widths={widths}
-									sizes={sizes}
-									loading={i < 2 ? 'eager' : 'lazy'}
-									decoding="async"
-								/>
-							</a>
-						</li>
-					))
-				}
-			</ul>
-		</main>
-		<ContactCTA />
-	</div>
+		{
+			projects.map(({ title, meta, stills }) => (
+				<section class="project stack gap-4">
+					<div class="stack">
+						<h2 class="group-title">{title}</h2>
+						{meta && <p class="project-meta">{meta}</p>}
+					</div>
+					<ul class="portfolio-grid">
+						{stills.map(({ image, alt }) => (
+							<li class={`portfolio-item ar-${ratio(image)}`}>
+								<a
+									class="portfolio-link"
+									href={image.src}
+									data-title={title}
+									data-meta={meta}
+								>
+									<Image
+										class="portfolio-img"
+										src={image}
+										alt={alt}
+										widths={widths}
+										sizes={`(min-width: 36em) ${Math.round((image.width / image.height) * rowHeight)}px, calc(100vw - 3rem)`}
+										loading={index++ < 2 ? 'eager' : 'lazy'}
+										decoding="async"
+									/>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</main>
 
 	<dialog id="lightbox" class="lightbox" aria-label="Full-size image">
 		<button type="button" class="lightbox-close" aria-label="Close image">&times;</button>
-		<img class="lightbox-img" alt="" />
+		<button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous image">&lsaquo;</button>
+		<button type="button" class="lightbox-nav lightbox-next" aria-label="Next image">&rsaquo;</button>
+		<figure class="lightbox-figure">
+			<img class="lightbox-img" alt="" />
+			<figcaption class="lightbox-caption">
+				<span class="lightbox-title"></span>
+				<span class="lightbox-meta"></span>
+			</figcaption>
+		</figure>
 	</dialog>
 </BaseLayout>
 
 <script>
 	const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
 	const full = dialog.querySelector<HTMLImageElement>('.lightbox-img')!;
+	const title = dialog.querySelector<HTMLElement>('.lightbox-title')!;
+	const meta = dialog.querySelector<HTMLElement>('.lightbox-meta')!;
 	const root = document.documentElement;
+	// Every still in page order; prev/next wrap around the ends.
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.portfolio-link')];
+	let current = 0;
+
+	/** Load the original only when it is shown (and the two neighbours once it has opened). */
+	const preload = (i: number) => {
+		new Image().src = links[(i + links.length) % links.length].href;
+	};
+
+	const show = (i: number) => {
+		current = (i + links.length) % links.length;
+		const link = links[current];
+		full.src = link.href;
+		full.alt = link.querySelector('img')?.alt ?? '';
+		title.textContent = link.dataset.title ?? '';
+		meta.textContent = link.dataset.meta ?? '';
+		preload(current + 1);
+		preload(current - 1);
+	};
 
 	// Thumbnails are plain links to the original, so they still work without JS.
-	document.querySelectorAll<HTMLAnchorElement>('.portfolio-link').forEach((link) => {
+	links.forEach((link, i) => {
 		link.addEventListener('click', (event) => {
 			event.preventDefault();
-			// The original loads only now, never up front.
-			full.src = link.href;
-			full.alt = link.querySelector('img')?.alt ?? '';
+			show(i);
 			dialog.showModal();
 			root.classList.add('lightbox-open');
 		});
 	});
 
 	dialog.querySelector('.lightbox-close')!.addEventListener('click', () => dialog.close());
+	dialog.querySelector('.lightbox-prev')!.addEventListener('click', () => show(current - 1));
+	dialog.querySelector('.lightbox-next')!.addEventListener('click', () => show(current + 1));
+
+	dialog.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowLeft') show(current - 1);
+		if (event.key === 'ArrowRight') show(current + 1);
+	});
+
+	// Horizontal swipe (at least 50px, mostly sideways) changes the image.
+	let startX = 0;
+	let startY = 0;
+	dialog.addEventListener('pointerdown', (event) => {
+		startX = event.clientX;
+		startY = event.clientY;
+	});
+	dialog.addEventListener('pointerup', (event) => {
+		const dx = event.clientX - startX;
+		const dy = event.clientY - startY;
+		if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+	});
 
 	// The dialog fills the screen and is transparent, so a click on it (not on the image or the
-	// button) is a click on the backdrop.
+	// buttons) is a click on the backdrop.
 	dialog.addEventListener('click', (event) => {
 		if (event.target === dialog) dialog.close();
 	});
@@ -80,17 +143,41 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem)
 </script>
 
 <style>
+	.project-meta {
+		font-size: var(--text-sm);
+		color: var(--text-muted);
+	}
+
+	/* Justified rows: each still grows in proportion to its aspect ratio (--ar, set per ratio in
+	   the rules above), so every still in a row ends up the same height at its real proportions.
+	   The ::after filler soaks up the free space so the last row is not stretched. */
 	.portfolio-grid {
+		--row-h: 180px;
 		list-style: none;
 		padding: 0;
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--space-6);
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+
+	.portfolio-grid::after {
+		content: '';
+		flex-grow: 1000;
+	}
+
+	.portfolio-item {
+		flex: 1 1 100%;
 	}
 
 	@media (min-width: 36em) {
+		.portfolio-item {
+			flex: var(--ar) 1 calc(var(--ar) * var(--row-h));
+		}
+	}
+
+	@media (min-width: 50em) {
 		.portfolio-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
+			--row-h: 240px;
 		}
 	}
 
@@ -101,8 +188,7 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem)
 	.portfolio-img {
 		display: block;
 		width: 100%;
-		aspect-ratio: 3 / 2;
-		object-fit: cover;
+		height: auto;
 		border-radius: var(--radius-md);
 	}
 
@@ -117,6 +203,7 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem)
 		background: transparent;
 		align-items: center;
 		justify-content: center;
+		touch-action: pan-y;
 	}
 
 	.lightbox[open] {
@@ -127,19 +214,41 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem)
 		background: rgba(0, 0, 0, 0.85);
 	}
 
+	.lightbox-figure {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-2);
+		max-width: 92vw;
+	}
+
 	.lightbox-img {
 		max-width: 92vw;
-		max-height: 90vh;
+		max-height: 80vh;
+		max-height: 80dvh;
 		width: auto;
 		height: auto;
 		object-fit: contain;
 		border-radius: var(--radius-md);
 	}
 
-	.lightbox-close {
+	.lightbox-caption {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0 var(--space-3);
+		text-align: center;
+		color: var(--gray-100);
+	}
+
+	.lightbox-meta {
+		color: var(--text-muted);
+		font-size: var(--text-sm);
+	}
+
+	.lightbox-close,
+	.lightbox-nav {
 		position: absolute;
-		top: var(--space-4);
-		right: var(--space-4);
 		width: 2.75rem;
 		height: 2.75rem;
 		border: 0;
@@ -151,8 +260,29 @@ const sizes = '(min-width: 1248px) 588px, (min-width: 36em) calc(50vw - 2.25rem)
 		cursor: pointer;
 	}
 
+	.lightbox-close {
+		top: var(--space-4);
+		right: var(--space-4);
+	}
+
+	.lightbox-nav {
+		top: 50%;
+		translate: 0 -50%;
+		padding-bottom: 0.2em;
+	}
+
+	.lightbox-prev {
+		left: var(--space-4);
+	}
+
+	.lightbox-next {
+		right: var(--space-4);
+	}
+
 	.lightbox-close:hover,
-	.lightbox-close:focus-visible {
+	.lightbox-close:focus-visible,
+	.lightbox-nav:hover,
+	.lightbox-nav:focus-visible {
 		color: var(--black);
 		background: var(--accent-regular);
 	}

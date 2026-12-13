@@ -1,32 +1,31 @@
 ---
-import Icon from './Icon.astro';
 const currentYear = new Date().getFullYear();
 ---
 
 <footer>
-	<div class="group">
-        <p></p>
-    </div>
-	<p class="socials">
-        <a class="social-link" href="mailto:nate@bynatejones.com">nate@bynatejones.com</a>
-        <a class="social-link" href="https://instagram.com/bynatejones"> Instagram</a>
-        <a class="social-link" href="https://www.youtube.com/@bynatejones/videos"> YouTube</a>
+	<p class="links">
+		<a href="mailto:nate@bynatejones.com">nate@bynatejones.com</a>
+		<a href="https://instagram.com/bynatejones">Instagram</a>
+		<a href="https://www.youtube.com/@bynatejones/videos">YouTube</a>
 	</p>
-    <p></p>
+	<p>&copy; {currentYear} Nate Jones</p>
 </footer>
+
 <style>
 	footer {
 		display: flex;
 		flex-direction: column;
-		gap: var(--space-12);
+		align-items: center;
+		gap: var(--space-4);
 		margin-top: auto;
-		padding: 3rem 2rem 3rem;
+		padding: var(--space-12) var(--page-gutter);
 		text-align: center;
 		color: var(--gray-400);
 		font-size: var(--text-sm);
 	}
 
 	footer a {
+		color: inherit;
 		text-decoration: 1px solid underline transparent;
 		text-underline-offset: 0.25em;
 		transition: text-decoration-color var(--theme-transition);
@@ -37,34 +36,20 @@ const currentYear = new Date().getFullYear();
 		text-decoration-color: currentColor;
 	}
 
-	.group {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-	}
-
-	.socials {
+	.links {
 		display: flex;
 		justify-content: center;
-		gap: var(--space-4);
 		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-6);
 	}
 
 	@media (min-width: 50em) {
 		footer {
 			flex-direction: row;
 			justify-content: space-between;
-			padding: 2.5rem 5rem;
-		}
-
-		.group {
-			flex-direction: row;
-			gap: 1rem;
-			flex-wrap: wrap;
-		}
-
-		.socials {
-			justify-content: flex-end;
+			width: var(--column-width);
+			margin-inline: auto;
+			padding-inline: 0;
 		}
 	}
 </style>

@@ -2,26 +2,30 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 import Hero from '../components/Hero.astro';
-import BrandCloud from '../components/BrandCloud.astro';
+import CallToAction from '../components/CallToAction.astro';
+import FeaturedCredits from '../components/FeaturedCredits.astro';
 import { Image } from 'astro:assets';
 import profilePhoto from '../assets/nate-profile-2.jpg';
+import unionBadge from '../assets/iatse600_circle_640x640.png';
 
-import ResumeData from '../data/resume.json';
-
-// Reverse chronological. Dates are stored as "YYMM".
-const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.date));
+import { credits, formatDate, typeCounts } from '../data/credits';
 ---
 <BaseLayout>
-    <div class="stack gap-4 lg:gap-2">
+    <div class="stack gap-8">
         <div class="wrapper stack gap-8 lg:gap-20 card-accent">
             <header class="hero">
                 <Hero
                     title="NATE JONES"
-                    icon="/assets/iatse600_circle_640x640.png"
+                    icon={unionBadge}
+                    iconAlt="IATSE Local 600 member"
                     tagline="ICG 600 1st Assistant Camera ● Cinematographer ● Colorist"
                     taglinetwo="LOS ANGELES // TRAVEL-READY"
                     align="start"
                 >
+                    <div class="cta-row start">
+                        <CallToAction href="mailto:nate@bynatejones.com">Email me</CallToAction>
+                        <CallToAction href="/resume.pdf" variant="secondary" newTab>Resume</CallToAction>
+                    </div>
                 </Hero>
                 <div class="nate-photo">
                     <Image
@@ -38,16 +42,27 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
             </header>
         </div>
 
-        <BrandCloud />
+        <FeaturedCredits />
 
         <hr class="wrapper divider" />
-        <main class="resume-wrapper wrapper">
+        <main class="resume-wrapper wrapper stack gap-4">
+            <div class="filters" id="filters" role="group" aria-label="Filter credits by type" hidden>
+                <button type="button" class="chip" aria-pressed="true" data-type="">
+                    All <span class="chip-count">{credits.length}</span>
+                </button>
+                {
+                    typeCounts.map(([type, count]) => (
+                        <button type="button" class="chip" aria-pressed="false" data-type={type}>
+                            {type} <span class="chip-count">{count}</span>
+                        </button>
+                    ))
+                }
+            </div>
             <ul id="resume-list" class="resume-list">
                 {
-                    // sort json reverse chronologically and map it to html
                   credits.map(({ date, title, type, role, camera }) => (
-                    <li class="resume-list-item">
-                      <p class="resume-top-line"><i><span class="resume-date">{date.slice(2, 4)}/{date.slice(0, 2)} ● {role}</span></i></p>
+                    <li class="resume-list-item" data-type={type}>
+                      <p class="resume-top-line"><i><span class="resume-date">{formatDate(date)} ● {role}</span></i></p>
                       <p class="resume-middle-line">{title}</p>
                       <p class="resume-bottom-line">{type}{camera && ` // ${camera}`}</p>
                     </li>
@@ -58,11 +73,25 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
     </div>
 </BaseLayout>
 
-<style>
-    .resume-wrapper {
-        padding-block: var(--space-4) var(--space-12);
-    }
+<script>
+    // Filter chips are hidden without JS, where the full list just shows.
+    const filters = document.querySelector<HTMLElement>('#filters')!;
+    const chips = [...filters.querySelectorAll<HTMLButtonElement>('.chip')];
+    const items = [...document.querySelectorAll<HTMLElement>('#resume-list > li')];
 
+    filters.hidden = false;
+    chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const type = chip.dataset.type;
+            chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+            items.forEach((item) => {
+                item.hidden = !!type && item.dataset.type !== type;
+            });
+        });
+    });
+</script>
+
+<style>
     /* Up to 4 columns, each at least 17rem wide. The browser balances the
        columns and drops to fewer columns (down to 1) as the screen narrows. */
     .resume-list {
@@ -82,12 +111,26 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
     .resume-top-line {
         font-size: 0.8rem;
         line-height: 1rem;
-        font-weight: 200;
-        color: var(--text-muted);
+        font-weight: 400;
+        color: var(--gray-200);
     }
 
     .resume-date {
         font-size: 0.8rem;
+    }
+
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+    }
+
+    .filters[hidden] {
+        display: none;
+    }
+
+    .chip-count {
+        opacity: 0.7;
     }
 
     .resume-middle-line {
@@ -135,7 +178,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: var(--space-6);
+		gap: var(--space-4);
 	}
 
 	.nate-photo {
