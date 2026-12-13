@@ -1,7 +1,10 @@
 /* Global variables */
 :root {
-	/* Width of the main content column. Nav, .wrapper and page sections all use it. */
+	/* Main content column: at most --content-width wide, with --page-gutter between it
+	   and the screen edge on narrower windows. Nav, .wrapper and page sections all use it. */
 	--content-width: 1200px;
+	--page-gutter: 1.5rem;
+	--column-width: min(100% - 2 * var(--page-gutter), var(--content-width));
 	/* Colors */
 	--gray-0: #ffffff;
 	--gray-50: #f3f4f7;
@@ -193,10 +196,8 @@ h5 {
 }
 
 .wrapper {
-	width: 100%;
-	max-width: var(--content-width);
+	width: var(--column-width);
 	margin-inline: auto;
-	padding-inline: 1.5rem;
 }
 
 .featured-work-wrapper {
@@ -303,7 +304,6 @@ h5 {
     padding: 0.5rem 0rem;
     border-radius: 12px;
     box-shadow: 0px 8px 24px #0e0c02;
-    max-width: var(--content-width);
     border: 6px solid #f0c91d;
 }
 

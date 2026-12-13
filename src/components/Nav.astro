@@ -274,8 +274,8 @@ const iconLinks: { label: string; href: string; icon: keyof typeof iconPaths }[]
 			/* Equal-width side columns keep the pill centred on the page. */
 			grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 			align-items: center;
-			/* Match the main content column (--content-width in global.css); keep a 2rem gutter on narrower screens. */
-			width: min(100% - 4rem, var(--content-width));
+			/* Same column as the page content (--column-width in global.css). */
+			width: var(--column-width);
 			margin-inline: auto;
 			padding-block: 1.5rem;
 			gap: 1rem;
