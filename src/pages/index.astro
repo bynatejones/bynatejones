@@ -234,13 +234,15 @@ import { resumeHref } from '../data/resume-file';
         color: var(--text-muted);
     }
 
-    /* One column on phones; from there as many columns as fit (about 3 at 1200px). */
+    /* As many columns as fit, at least 15rem each and never more than 3: one column on phones,
+       two from large phones in landscape / small tablets, three on desktop. */
     .credits-list {
+        --gap: var(--space-10);
         list-style: none;
         padding: 0;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-        column-gap: var(--space-10);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, (100% - 2 * var(--gap)) / 3)), 1fr));
+        column-gap: var(--gap);
     }
 
     .credits-list[hidden],
