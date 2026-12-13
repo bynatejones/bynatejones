@@ -9,6 +9,8 @@ import profilePhoto from '../assets/nate-profile-2.jpg';
 import unionBadge from '../assets/iatse600_circle_yellow.png';
 
 import { credits, formatDate, typeCounts } from '../data/credits';
+import { normalize } from '../data/normalize';
+import { resumeHref } from '../data/resume-file';
 ---
 <BaseLayout title="Nate Jones | 1st Assistant Camera and DP" description="ICG 600 1st AC and DP in Los Angeles. Credits include Netflix, Warner Bros., Amazon and Nike. Full credit list, resume and contact.">
     <div class="stack gap-8">
@@ -23,8 +25,8 @@ import { credits, formatDate, typeCounts } from '../data/credits';
                     align="start"
                 >
                     <div class="cta-row start">
-                        <CallToAction href="mailto:nate@bynatejones.com">Email me</CallToAction>
-                        <CallToAction href="/resume.pdf" variant="secondary" newTab>Resume</CallToAction>
+                        <CallToAction href="mailto:nate@bynatejones.com" copyEmail>Email me</CallToAction>
+                        <CallToAction href={resumeHref} variant="secondary" newTab>Resume</CallToAction>
                     </div>
                 </Hero>
                 <div class="nate-photo">
@@ -77,7 +79,7 @@ import { credits, formatDate, typeCounts } from '../data/credits';
             <ul id="credits-list" class="credits-list">
                 {
                     credits.map(({ date, title, type, role, camera }) => (
-                        <li class="credit" data-type={type} data-search={`${title} ${type} ${role} ${camera}`.toLowerCase()}>
+                        <li class="credit" data-type={type} data-search={normalize(`${title} ${type} ${role} ${camera}`)}>
                             <p class="credit-title">{title}</p>
                             <p class="credit-meta">
                                 {[formatDate(date), role, type, camera].filter(Boolean).map((part, i, parts) => (
@@ -95,6 +97,10 @@ import { credits, formatDate, typeCounts } from '../data/credits';
 </BaseLayout>
 
 <script>
+    // Same normalisation as the data-search attribute (see ../data/normalize.ts), so plain typing
+    // matches curly quotes, en dashes and accents.
+    import { normalize } from '../data/normalize';
+
     // Without JS the toolbar and status line stay hidden and the full list shows.
     const section = document.querySelector<HTMLElement>('#credits')!;
     const toolbar = section.querySelector<HTMLElement>('#toolbar')!;
@@ -108,7 +114,7 @@ import { credits, formatDate, typeCounts } from '../data/credits';
     let type = '';
 
     function update() {
-        const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const terms = normalize(search.value).split(/\s+/).filter(Boolean);
         let shown = 0;
         rows.forEach((row) => {
             const match =

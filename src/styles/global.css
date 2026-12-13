@@ -413,3 +413,31 @@ h5 {
 	outline: var(--border-thin) solid var(--accent-regular);
 	outline-offset: 2px;
 }
+
+/* Small pill that fades in under a button ("Email copied to clipboard"). Positioned by the
+   script in CallToAction.astro through --toast-left / --toast-top; it never moves the layout. */
+.toast {
+	position: absolute;
+	z-index: 10;
+	left: var(--toast-left, 0);
+	top: var(--toast-top, 0);
+	max-width: calc(100vw - 2 * var(--space-2));
+	padding: var(--space-2) var(--space-4);
+	font-family: var(--font-brand);
+	font-weight: 500;
+	font-size: var(--text-sm);
+	line-height: 1.2;
+	white-space: nowrap;
+	color: var(--gray-100);
+	background: var(--gray-800);
+	border: var(--border-thin) solid var(--accent-regular);
+	border-radius: var(--radius-pill);
+	box-shadow: var(--shadow-md);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.4s ease-in-out;
+}
+
+.toast.visible {
+	opacity: 1;
+}

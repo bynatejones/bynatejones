@@ -5,9 +5,60 @@ interface Props {
 	variant?: 'primary' | 'secondary';
 	/** Open in a new tab (e.g. the PDF resume). */
 	newTab?: boolean;
+	/** mailto: link that also copies the address on click (and shows "Email copied to clipboard"). */
+	copyEmail?: boolean;
 }
 
-const { href, variant = 'primary', newTab = false } = Astro.props;
+const { href, variant = 'primary', newTab = false, copyEmail = false } = Astro.props;
 ---
 
-<a href={href} class:list={['btn', `btn-${variant}`]} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined}><slot /></a>
+<a href={href} class:list={['btn', `btn-${variant}`]} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined} data-copy-email={copyEmail ? '' : undefined}><slot /></a>
+
+<script>
+	// One handler for every [data-copy-email] button. The mailto: link always opens the mail app
+	// as normal; on top of that the address is copied (for people who use webmail) and a popup
+	// confirms it. If the clipboard is unavailable or refuses, only the mail app opens.
+	const SHOW_MS = 2000;
+	const MARGIN = 8;
+	let toast: HTMLElement | undefined;
+	let timer: number | undefined;
+
+	// The live region exists before its text changes, so screen readers announce the change.
+	const getToast = () => {
+		if (!toast) {
+			toast = document.createElement('div');
+			toast.className = 'toast';
+			toast.setAttribute('role', 'status');
+			document.body.append(toast);
+		}
+		return toast;
+	};
+
+	const showToast = (button: HTMLElement, message: string) => {
+		const el = getToast();
+		el.textContent = message;
+		// Below the whole button row (so it never covers the button next to it when they stack on
+		// phones), centred on the clicked button but not past the row's left edge or the screen.
+		const rect = button.getBoundingClientRect();
+		const row = (button.parentElement ?? button).getBoundingClientRect();
+		const width = el.offsetWidth;
+		const centred = rect.left + rect.width / 2 - width / 2;
+		const left = Math.min(Math.max(centred, row.left, MARGIN), document.documentElement.clientWidth - width - MARGIN);
+		el.style.setProperty('--toast-left', `${left + window.scrollX}px`);
+		el.style.setProperty('--toast-top', `${row.bottom + window.scrollY + MARGIN}px`);
+		el.classList.add('visible');
+		clearTimeout(timer);
+		timer = window.setTimeout(() => el.classList.remove('visible'), SHOW_MS);
+	};
+
+	document.querySelectorAll<HTMLAnchorElement>('[data-copy-email]').forEach((button) => {
+		// No preventDefault: the link still opens the mail app.
+		button.addEventListener('click', () => {
+			const email = button.href.replace(/^mailto:/, '').split('?')[0];
+			navigator.clipboard
+				?.writeText(email)
+				.then(() => showToast(button, 'Email copied to clipboard'))
+				.catch(() => {});
+		});
+	});
+</script>
