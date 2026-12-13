@@ -8,9 +8,9 @@ const currentYear = new Date().getFullYear();
         <p></p>
     </div>
 	<p class="socials">
-        <a href="mailto:nate@bynatejones.com">nate@bynatejones.com</a>
-        <a href="https://instagram.com/bynatejones"> Instagram</a>
-        <a href="https://www.youtube.com/@bynatejones/videos"> YouTube</a>
+        <a class="social-link" href="mailto:nate@bynatejones.com">nate@bynatejones.com</a>
+        <a class="social-link" href="https://instagram.com/bynatejones"> Instagram</a>
+        <a class="social-link" href="https://www.youtube.com/@bynatejones/videos"> YouTube</a>
 	</p>
     <p></p>
 </footer>
@@ -18,7 +18,7 @@ const currentYear = new Date().getFullYear();
 	footer {
 		display: flex;
 		flex-direction: column;
-		gap: 3rem;
+		gap: var(--space-12);
 		margin-top: auto;
 		padding: 3rem 2rem 3rem;
 		text-align: center;
@@ -27,7 +27,6 @@ const currentYear = new Date().getFullYear();
 	}
 
 	footer a {
-		color: var(--gray-400);
 		text-decoration: 1px solid underline transparent;
 		text-underline-offset: 0.25em;
 		transition: text-decoration-color var(--theme-transition);
@@ -41,13 +40,13 @@ const currentYear = new Date().getFullYear();
 	.group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
+		gap: var(--space-2);
 	}
 
 	.socials {
 		display: flex;
 		justify-content: center;
-		gap: 1rem;
+		gap: var(--space-4);
 		flex-wrap: wrap;
 	}
 

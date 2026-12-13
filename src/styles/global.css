@@ -1,5 +1,20 @@
-/* Global variables */
+/*
+ * Global styles: tokens, base, layout, utilities, shared components.
+ * Component <style> blocks should only hold what is specific to that component, and use these
+ * tokens instead of literal values.
+ *
+ * Breakpoints (custom properties can't be used in media queries, so use these literals only):
+ *   36em  phones -> small tablets (portfolio grid goes to 2 columns, resume list centres)
+ *   50em  tablets -> desktop (nav pill, hero side by side, footer/contact rows)
+ */
+
+/* ---- Tokens ---- */
 :root {
+	/* Main content column: at most --content-width wide, with --page-gutter between it
+	   and the screen edge on narrower windows. Nav, .wrapper and page sections all use it. */
+	--content-width: 1200px;
+	--page-gutter: 1.5rem;
+	--column-width: min(100% - 2 * var(--page-gutter), var(--content-width));
 	/* Colors */
 	--gray-0: #ffffff;
 	--gray-50: #f3f4f7;
@@ -15,6 +30,9 @@
 	--gray-999-basis: 225, 31%, 5%;
 	--gray-999: #090b11;
 	--gray-999_40: hsla(var(--gray-999-basis), 0.4);
+	--black: #000;
+	--surface-page: #15181e;
+	--text-muted: #a7a7a7;
 
 	--accent-light: #f7de73;
 	--accent-regular: #f0c91c;
@@ -40,9 +58,9 @@
 		150deg,
 		#ca7879,
 		var(--accent-regular),
-		var(--accent-dark)
+		var(--accent-light)
 	);
-	--gradient-stroke: linear-gradient(180deg, var(--gray-900), var(--gray-700));
+	--gradient-stroke: linear-gradient(180deg, var(--gray-600), var(--gray-800));
 
 	/* Shadows */
 	--shadow-sm: 0px 6px 3px rgba(9, 11, 17, 0.01), 0px 4px 2px rgba(9, 11, 17, 0.01),
@@ -51,6 +69,28 @@
 		0px 7px 7px rgba(9, 11, 17, 0.05), 0px 2px 4px rgba(9, 11, 17, 0.06);
 	--shadow-lg: 0px 62px 25px rgba(9, 11, 17, 0.01), 0px 35px 21px rgba(9, 11, 17, 0.05),
 		0px 16px 16px rgba(9, 11, 17, 0.1), 0px 4px 9px rgba(9, 11, 17, 0.12);
+
+	--shadow-box: 0px 8px 24px #0e0c02;
+
+	/* Spacing (4px steps, named by number of steps) */
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-6: 1.5rem;
+	--space-8: 2rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+	--space-20: 5rem;
+
+	/* Radii */
+	--radius-sm: 6px;
+	--radius-md: 0.5rem;
+	--radius-lg: 0.75rem;
+	--radius-pill: 999rem;
+
+	/* Borders */
+	--border-thin: 2px;
+	--border-box: 6px;
 
 	/* Text Sizes */
 	--text-sm: 0.875rem;
@@ -73,47 +113,7 @@
 	--theme-transition: 0.2s ease-in-out;
 }
 
-:root.theme-dark {
-	--gray-0: #ffffff;
-	--gray-50: #f3f4f7;
-	--gray-100: #e3e6ee;
-	--gray-200: #c3cadb;
-	--gray-300: #a3acc8;
-	--gray-400: #8490b5;
-	--gray-500: #6474a2;
-	--gray-600: #505d84;
-	--gray-700: #3d4663;
-	--gray-800: #283044;
-	--gray-900: #141925;
-	--gray-999-basis: 225, 31%, 5%;
-	--gray-999: #090b11;
-
-	--accent-light: #f7de73;
-	--accent-regular: #f0c91c;
-	--accent-dark: #a69011;
-	--accent-overlay: hsla(56, 89%, 67%, 0.33);
-	--accent-subtle-overlay: hsla(54, 81%, 36%, 0.33);
-	--accent-text-over: var(--gray-0);
-
-	--link-color: var(--accent-dark);
-
-	--gradient-stop-1: #e94d10;
-	--gradient-subtle: linear-gradient(150deg, var(--gray-900) 19%, var(--gray-999) 81%);
-	--gradient-accent-orange: linear-gradient(
-		150deg,
-		#ca7879,
-		var(--accent-regular),
-		var(--accent-light)
-	);
-	--gradient-stroke: linear-gradient(180deg, var(--gray-600), var(--gray-800));
-
-	/* --shadow-sm: 0px 6px 3px rgba(255, 255, 255, 0.01), 0px 4px 2px rgba(255, 255, 255, 0.01),
-		0px 2px 2px rgba(255, 255, 255, 0.02), 0px 0px 1px rgba(255, 255, 255, 0.03);
-	--shadow-md: 0px 28px 11px rgba(255, 255, 255, 0.01), 0px 16px 10px rgba(255, 255, 255, 0.03),
-		0px 7px 7px rgba(255, 255, 255, 0.05), 0px 2px 4px rgba(255, 255, 255, 0.06);
-	--shadow-lg: 0px 62px 25px rgba(255, 255, 255, 0.01), 0px 35px 21px rgba(255, 255, 255, 0.05),
-		0px 16px 16px rgba(255, 255, 255, 0.1), 0px 4px 9px rgba(255, 255, 255, 0.12); */
-}
+/* ---- Base ---- */
 
 html,
 body {
@@ -176,7 +176,46 @@ h5 {
 	font-size: var(--text-xl);
 }
 
-/* Utilities */
+/* ---- Layout ---- */
+
+.wrapper {
+	width: var(--column-width);
+	margin-inline: auto;
+}
+
+/* Centre a block in its flex parent (used with .wrapper on short pages). */
+.center {
+	margin: auto;
+}
+
+.stack {
+	display: flex;
+	flex-direction: column;
+}
+
+.gap-2 {
+	gap: var(--space-2);
+}
+.gap-4 {
+	gap: var(--space-4);
+}
+.gap-8 {
+	gap: var(--space-8);
+}
+.gap-20 {
+	gap: var(--space-20);
+}
+
+@media (min-width: 50em) {
+	.lg\:gap-2 {
+		gap: var(--space-2);
+	}
+	.lg\:gap-20 {
+		gap: var(--space-20);
+	}
+}
+
+/* ---- Utilities ---- */
 
 .sr-only {
 	position: absolute;
@@ -190,129 +229,36 @@ h5 {
 	border-width: 0;
 }
 
-.wrapper {
-	width: 100%;
-	max-width: 83rem;
-	margin-inline: auto;
-	padding-inline: 1.5rem;
+/* Yellow fill with black text. */
+.accent-fill {
+	color: var(--black);
+	background-color: var(--accent-regular);
 }
 
-.featured-work-wrapper {
-    width: 100%;
-	max-width: 83rem;
-	margin-inline: auto;
-	padding-inline: 1.5rem;
+/* ---- Shared components ---- */
+
+/* Dark card with the thick yellow border (home hero). Padding is the same on all four sides
+   and smaller on phones. */
+.card-accent {
+	background-color: var(--gray-900);
+	padding: clamp(1.25rem, 4vw, var(--space-8));
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-box);
+	border: var(--border-box) solid var(--accent-regular);
 }
 
-.stack {
-	display: flex;
-	flex-direction: column;
+/* Thin yellow rule between page sections. */
+.divider {
+	margin-block: var(--space-4);
+	border: 0;
+	border-top: var(--border-thin) solid var(--accent-regular);
 }
 
-.gap-2 {
-	gap: 0.5rem;
-}
-.gap-4 {
-	gap: 1rem;
-}
-.gap-8 {
-	gap: 2rem;
-}
-.gap-10 {
-	gap: 2.5rem;
-}
-.gap-15 {
-	gap: 3.75rem;
-}
-.gap-20 {
-	gap: 5rem;
-}
-.gap-30 {
-	gap: 7.5rem;
-}
-.gap-48 {
-	gap: 12rem;
-}
-
-@media (min-width: 50em) {
-	.lg\:gap-2 {
-		gap: 0.5rem;
-	}
-	.lg\:gap-4 {
-		gap: 1rem;
-	}
-	.lg\:gap-8 {
-		gap: 2rem;
-	}
-	.lg\:gap-10 {
-		gap: 2.5rem;
-	}
-	.lg\:gap-15 {
-		gap: 3.75rem;
-	}
-	.lg\:gap-20 {
-		gap: 5rem;
-	}
-	.lg\:gap-30 {
-		gap: 7.5rem;
-	}
-	.lg\:gap-48 {
-		gap: 12rem;
-	}
-	
-	.nate-photo img {
-		aspect-ratio: unset !important;
-	}
-}
-
-@media only screen and (max-width: 775px) {
-
-    .nate-photo {
-        margin: auto;
-        width: 100% !important;
-        max-width: 1326px;
-    }
-
-    .nate-photo img {
-        margin: auto;
-        width: 100% !important;
-        max-width: 1326px;
-		aspect-ratio: unset !important;
-    }
-
-    .tagline {
-        margin-top: 0.5rem;
-    }
-
-    .taglinetwo {
-        text-align: center;
-        margin: auto;
-        margin-top: 0.8rem;
-    }
-
-    .hero-stack {
-        margin-top: 2rem;
-    }
-}
-
-
-.header {
-    background-color: #141926;
-    padding: 0.5rem 0rem;
-    border-radius: 12px;
-    box-shadow: 0px 8px 24px #0e0c02;
-    max-width: 1200px;
-    border: 6px solid #f0c91d;
-}
-
-.socials a {
-    color: #f0c91d !important;
-    font-size: 1rem;
-    border: 2px solid #f0c91d;
-    border-radius: 6px;
-    padding: 0.7rem 1.3rem;
-}
-
-.social {
-    margin: 5px;
+/* Yellow outlined link button (social links in the nav and footer). */
+.social-link {
+	color: var(--accent-regular);
+	font-size: var(--text-base);
+	border: var(--border-thin) solid var(--accent-regular);
+	border-radius: var(--radius-sm);
+	padding: 0.7rem 1.3rem;
 }

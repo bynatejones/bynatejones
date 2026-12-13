@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 import Hero from '../components/Hero.astro';
 import BrandCloud from '../components/BrandCloud.astro';
+import { Image } from 'astro:assets';
+import profilePhoto from '../assets/nate-profile-2.jpg';
 
 import ResumeData from '../data/resume.json';
 
@@ -11,7 +13,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 ---
 <BaseLayout>
     <div class="stack gap-4 lg:gap-2">
-        <div class="wrapper stack gap-8 lg:gap-20 header">
+        <div class="wrapper stack gap-8 lg:gap-20 card-accent">
             <header class="hero">
                 <Hero
                     title="NATE JONES"
@@ -21,14 +23,16 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
                     align="start"
                 >
                 </Hero>
-                <div class="nate-photo" style="text-align: right;">
-                    <img
+                <div class="nate-photo">
+                    <Image
                         alt="Nate Jones portrait photo"
-                        src="/assets/nate-profile-2.jpg"
-                        width="250"
-                        height="250"
+                        src={profilePhoto}
+                        width={280}
+                        height={280}
+                        widths={[280, 560]}
+                        sizes="280px"
+                        loading="eager"
                         fetchpriority="high"
-                        style="width: 250px; height: 250px; object-fit: cover; text-align: right;"
                     />
                 </div>
             </header>
@@ -36,9 +40,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 
         <BrandCloud />
 
-        <div style="max-width: 1200px; width: 90%; margin: 1rem auto;">
-            <hr style="border: 0; border-top: 2px solid #f0c91c;"/>
-        </div>
+        <hr class="wrapper divider" />
         <main class="resume-wrapper wrapper">
             <ul id="resume-list" class="resume-list">
                 {
@@ -57,10 +59,8 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 </BaseLayout>
 
 <style>
-    /* Same max width as the .header box above. */
     .resume-wrapper {
-        max-width: 1200px;
-        padding-block: 1rem 3rem;
+        padding-block: var(--space-4) var(--space-12);
     }
 
     /* Up to 4 columns, each at least 17rem wide. The browser balances the
@@ -69,13 +69,13 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
         list-style: none;
         padding: 0;
         columns: 4 17rem;
-        column-gap: 2.5rem;
+        column-gap: var(--space-10);
     }
 
     .resume-list-item {
         break-inside: avoid;
         padding: 0.6rem 0 0.7rem;
-        border-bottom: 2px solid #283044;
+        border-bottom: var(--border-thin) solid var(--gray-800);
         overflow-wrap: anywhere;
     }
 
@@ -83,7 +83,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
         font-size: 0.8rem;
         line-height: 1rem;
         font-weight: 200;
-        color: #a7a7a7;
+        color: var(--text-muted);
     }
 
     .resume-date {
@@ -101,13 +101,13 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
     .resume-bottom-line {
         font-size: 1.1rem;
         line-height: 1.2rem;
-        color: #fff;
+        color: var(--gray-0);
         font-weight: 500;
         font-variant-caps: all-small-caps;
     }
 
     /* Single column on phones: centre everything. */
-    @media (max-width: 36em) {
+    @media (max-width: 35.99em) {
         .resume-list-item {
             text-align: center;
         }
@@ -127,30 +127,45 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
         }
     }
 
+	/* Phones and tablets: text above the photo. The photo stays the same
+	   square size as on desktop (280px), centred, and only shrinks when the
+	   box is narrower than that. The yellow box's padding (.header in
+	   global.css) sets the gap to its edges. */
 	.hero {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 2rem;
+		gap: var(--space-6);
 	}
 
-	.hero img {
-		aspect-ratio: 1.2 / 1;
+	.nate-photo {
+		width: 100%;
+	}
+
+	.nate-photo img {
+		display: block;
+		width: min(100%, 280px);
+		margin-inline: auto;
+		height: auto;
+		aspect-ratio: 1;
 		object-fit: cover;
 		object-position: top;
-		border-radius: 0.7rem;
+		border-radius: var(--radius-md);
 	}
 
+	/* Desktop: text on the left, square photo on the right, both centred
+	   vertically, so the photo sits the same distance from the top, right
+	   and bottom of the box. */
 	@media (min-width: 50em) {
 		.hero {
 			display: grid;
-			grid-template-columns: 6fr 4fr;
-			padding-inline: 2.5rem;
-			gap: 3.75rem;
+			grid-template-columns: 1fr auto;
+			align-items: center;
+			gap: var(--space-12);
 		}
 
-		.hero img {
-			border-radius: 0.5rem;
+		.nate-photo img {
+			width: clamp(200px, 22vw, 280px);
 		}
 	}
 </style>

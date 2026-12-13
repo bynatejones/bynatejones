@@ -30,10 +30,9 @@ const brands = [
 
 <style>
   .brands-container {
-    padding: 2rem 0;
+    padding: var(--space-8) 0;
     margin: 1em auto;
-    width: 100%;
-    max-width: 1200px;
+    width: var(--column-width);
   }
 
   /* 12 logos: 3 per row on phones (3x4), 4 on tablets (4x3), 6 on desktop (6x2). */
@@ -61,10 +60,10 @@ const brands = [
     width: auto;
     height: auto;
     object-fit: contain;
-    filter: drop-shadow(2px 2px 0 black) drop-shadow(-2px -2px 0 black);
+    filter: drop-shadow(2px 2px 0 var(--black)) drop-shadow(-2px -2px 0 var(--black));
   }
 
-  @media (min-width: 40em) {
+  @media (min-width: 36em) {
     .brands-grid {
       grid-template-columns: repeat(4, 1fr);
       gap: 2rem 2.5rem;
@@ -75,7 +74,7 @@ const brands = [
     }
   }
 
-  @media (min-width: 64em) {
+  @media (min-width: 50em) {
     .brands-grid {
       grid-template-columns: repeat(6, 1fr);
     }
