@@ -4,8 +4,8 @@
  * tokens instead of literal values.
  *
  * Breakpoints (custom properties can't be used in media queries, so use these literals only):
- *   36em  phones -> small tablets (portfolio grid goes to 2 columns, resume list centres)
- *   50em  tablets -> desktop (nav pill, hero side by side, footer/contact rows)
+ *   36em  phones -> small tablets (portfolio grid goes to 2 columns, featured cards 3 columns)
+ *   50em  tablets -> desktop (nav pill, hero side by side, credits grid, footer/contact rows)
  */
 
 /* ---- Tokens ---- */
@@ -397,4 +397,25 @@ h5 {
 .btn-secondary:focus-visible {
 	color: var(--black);
 	background-color: var(--accent-regular);
+}
+
+/* Search field (credits toolbar). 1rem text so iOS doesn't zoom on focus. */
+.search-input {
+	width: 100%;
+	padding: 0.6rem 1.1rem;
+	font: inherit;
+	font-size: var(--text-base);
+	color: var(--gray-100);
+	background: var(--gray-900);
+	border: var(--border-thin) solid var(--gray-700);
+	border-radius: var(--radius-pill);
+}
+
+.search-input::placeholder {
+	color: var(--text-muted);
+}
+
+.search-input:focus-visible {
+	outline: var(--border-thin) solid var(--accent-regular);
+	outline-offset: 2px;
 }

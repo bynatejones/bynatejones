@@ -10,7 +10,7 @@ import unionBadge from '../assets/iatse600_circle_640x640.png';
 
 import { credits, formatDate, typeCounts } from '../data/credits';
 ---
-<BaseLayout>
+<BaseLayout title="Nate Jones | 1st Assistant Camera and DP" description="ICG 600 1st AC and DP in Los Angeles. Credits include Netflix, Warner Bros., Amazon and Nike. Full credit list, resume and contact.">
     <div class="stack gap-8">
         <div class="wrapper stack gap-8 lg:gap-20 card-accent">
             <header class="hero">
@@ -45,95 +45,223 @@ import { credits, formatDate, typeCounts } from '../data/credits';
         <FeaturedCredits />
 
         <hr class="wrapper divider" />
-        <main class="resume-wrapper wrapper stack gap-4">
-            <div class="filters" id="filters" role="group" aria-label="Filter credits by type" hidden>
-                <button type="button" class="chip" aria-pressed="true" data-type="">
-                    All <span class="chip-count">{credits.length}</span>
-                </button>
+        <main id="credits" class="credits wrapper stack gap-4" data-total={credits.length}>
+            <h2 class="section-title">All credits</h2>
+            <div class="credits-toolbar" id="toolbar" hidden>
+                <div class="search">
+                    <label class="sr-only" for="credit-search">Search credits</label>
+                    <input
+                        id="credit-search"
+                        class="search-input"
+                        type="search"
+                        placeholder="Search title, role, camera"
+                        autocomplete="off"
+                    />
+                </div>
+                <div class="filters-wrap">
+                <div class="filters" role="group" aria-label="Filter credits by type">
+                    <button type="button" class="chip" aria-pressed="true" data-type="">
+                        All <span class="chip-count">{credits.length}</span>
+                    </button>
+                    {
+                        typeCounts.map(([type, count]) => (
+                            <button type="button" class="chip" aria-pressed="false" data-type={type}>
+                                {type} <span class="chip-count">{count}</span>
+                            </button>
+                        ))
+                    }
+                </div>
+                </div>
+            </div>
+            <p id="credits-status" class="credits-status" aria-live="polite" hidden></p>
+            <ul id="credits-list" class="credits-list">
                 {
-                    typeCounts.map(([type, count]) => (
-                        <button type="button" class="chip" aria-pressed="false" data-type={type}>
-                            {type} <span class="chip-count">{count}</span>
-                        </button>
+                    credits.map(({ date, title, type, role, camera }) => (
+                        <li class="credit" data-type={type} data-search={`${title} ${type} ${role} ${camera}`.toLowerCase()}>
+                            <p class="credit-title">{title}</p>
+                            <p class="credit-meta">
+                                {[formatDate(date), role, type, camera].filter(Boolean).map((part, i, parts) => (
+                                    <>
+                                        <span class="meta-part">{i < parts.length - 1 ? `${part}\u00a0\u00b7` : part}</span>{' '}
+                                    </>
+                                ))}
+                            </p>
+                        </li>
                     ))
                 }
-            </div>
-            <ul id="resume-list" class="resume-list">
-                {
-                  credits.map(({ date, title, type, role, camera }) => (
-                    <li class="resume-list-item" data-type={type}>
-                      <p class="resume-top-line"><i><span class="resume-date">{formatDate(date)} ● {role}</span></i></p>
-                      <p class="resume-middle-line">{title}</p>
-                      <p class="resume-bottom-line">{type}{camera && ` // ${camera}`}</p>
-                    </li>
-                  ))
-                }
-              </ul>
+            </ul>
+            <button type="button" id="show-all" class="btn btn-secondary show-all" hidden>
+                Show all {credits.length} credits
+            </button>
         </main>
     </div>
 </BaseLayout>
 
 <script>
-    // Filter chips are hidden without JS, where the full list just shows.
-    const filters = document.querySelector<HTMLElement>('#filters')!;
-    const chips = [...filters.querySelectorAll<HTMLButtonElement>('.chip')];
-    const items = [...document.querySelectorAll<HTMLElement>('#resume-list > li')];
+    // Without JS the toolbar, status line and button stay hidden and the full list shows.
+    const CAP = 20;
+    const section = document.querySelector<HTMLElement>('#credits')!;
+    const toolbar = section.querySelector<HTMLElement>('#toolbar')!;
+    const search = section.querySelector<HTMLInputElement>('#credit-search')!;
+    const chips = [...toolbar.querySelectorAll<HTMLButtonElement>('.chip')];
+    const status = section.querySelector<HTMLElement>('#credits-status')!;
+    const list = section.querySelector<HTMLElement>('#credits-list')!;
+    const showAll = section.querySelector<HTMLButtonElement>('#show-all')!;
+    const rows = [...list.querySelectorAll<HTMLElement>('.credit')];
+    const total = rows.length;
 
-    filters.hidden = false;
+    let type = '';
+    let expanded = false;
+
+    function update() {
+        const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+        const capped = !type && !terms.length && !expanded;
+        let matches = 0;
+        let shown = 0;
+        rows.forEach((row) => {
+            const match =
+                (!type || row.dataset.type === type) &&
+                terms.every((term) => row.dataset.search!.includes(term));
+            if (match) matches++;
+            const visible = match && !(capped && matches > CAP);
+            if (visible) shown++;
+            row.hidden = !visible;
+        });
+        list.hidden = shown === 0;
+        showAll.hidden = !capped || matches <= CAP;
+        status.textContent =
+            shown === 0 ? 'No credits match' : `Showing ${shown} of ${total} credits`;
+    }
+
     chips.forEach((chip) => {
         chip.addEventListener('click', () => {
-            const type = chip.dataset.type;
+            type = chip.dataset.type ?? '';
             chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
-            items.forEach((item) => {
-                item.hidden = !!type && item.dataset.type !== type;
-            });
+            chip.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+            update();
         });
     });
+    search.addEventListener('input', update);
+    showAll.addEventListener('click', () => {
+        expanded = true;
+        update();
+    });
+
+    // Arrow at the right edge of the chip row while there are more chips to swipe to.
+    const filters = toolbar.querySelector<HTMLElement>('.filters')!;
+    const updateMore = () => {
+        const more = filters.scrollLeft + filters.clientWidth < filters.scrollWidth - 2;
+        filters.parentElement!.classList.toggle('has-more', more);
+    };
+    filters.addEventListener('scroll', updateMore, { passive: true });
+    new ResizeObserver(updateMore).observe(filters);
+
+    toolbar.hidden = false;
+    status.hidden = false;
+    update();
 </script>
 
 <style>
-    /* Up to 4 columns, each at least 17rem wide. The browser balances the
-       columns and drops to fewer columns (down to 1) as the screen narrows. */
-    .resume-list {
-        list-style: none;
-        padding: 0;
-        columns: 4 17rem;
-        column-gap: var(--space-10);
+    /* Search and chips stay pinned to the top while the list scrolls. */
+    .credits-toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        padding-block: var(--space-2);
+        background-color: var(--surface-page);
     }
 
-    .resume-list-item {
-        break-inside: avoid;
-        padding: 0.6rem 0 0.7rem;
-        border-bottom: var(--border-thin) solid var(--gray-800);
-        overflow-wrap: anywhere;
+    .credits-toolbar[hidden] {
+        display: none;
     }
 
-    .resume-top-line {
-        font-size: 0.8rem;
-        line-height: 1rem;
-        font-weight: 400;
-        color: var(--gray-200);
+    .search {
+        max-width: 28rem;
     }
 
-    .resume-date {
-        font-size: 0.8rem;
+    /* Narrow screens: one row of chips you swipe sideways, scrollbar hidden. While more chips are
+       off to the right (.has-more, set by the script), the edge fades and shows an arrow. */
+    .filters-wrap {
+        position: relative;
+    }
+
+    .filters-wrap.has-more::after {
+        content: '\203A';
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        width: 3rem;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-bottom: 0.15em;
+        font-family: var(--font-brand);
+        font-size: 2.25rem;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--accent-regular);
+        pointer-events: none;
+        background: linear-gradient(to right, transparent, var(--surface-page) 60%);
     }
 
     .filters {
         display: flex;
-        flex-wrap: wrap;
         gap: var(--space-2);
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-right: 2.5rem;
     }
 
-    .filters[hidden] {
+    .filters::-webkit-scrollbar {
         display: none;
+    }
+
+    .filters .chip {
+        flex: none;
+        white-space: nowrap;
     }
 
     .chip-count {
         opacity: 0.7;
     }
 
-    .resume-middle-line {
+    .credits-status {
+        font-size: var(--text-sm);
+        color: var(--text-muted);
+    }
+
+    .show-all {
+        align-self: center;
+    }
+
+    .show-all[hidden] {
+        display: none;
+    }
+
+    /* One column on phones; from there as many columns as fit (about 3 at 1200px). */
+    .credits-list {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+        column-gap: var(--space-10);
+    }
+
+    .credits-list[hidden],
+    .credit[hidden] {
+        display: none;
+    }
+
+    .credit {
+        padding: 0.6rem 0 0.7rem;
+        border-bottom: var(--border-thin) solid var(--gray-800);
+        overflow-wrap: anywhere;
+    }
+
+    .credit-title {
         font-size: 1.3rem;
         line-height: 1.4rem;
         font-weight: 900;
@@ -141,33 +269,16 @@ import { credits, formatDate, typeCounts } from '../data/credits';
         font-variant-caps: all-small-caps;
     }
 
-    .resume-bottom-line {
-        font-size: 1.1rem;
-        line-height: 1.2rem;
-        color: var(--gray-0);
-        font-weight: 500;
-        font-variant-caps: all-small-caps;
+    .credit-meta {
+        font-size: 0.85rem;
+        line-height: 1.3rem;
+        font-weight: 400;
+        color: var(--text-muted);
     }
 
-    /* Single column on phones: centre everything. */
-    @media (max-width: 35.99em) {
-        .resume-list-item {
-            text-align: center;
-        }
-
-        .resume-top-line {
-            font-size: 0.9rem;
-        }
-
-        .resume-middle-line {
-            font-size: 1.5rem;
-            line-height: 1.6rem;
-        }
-
-        .resume-bottom-line {
-            font-size: 1.2rem;
-            line-height: 1.4rem;
-        }
+    /* Each part ("Alexa Mini LF") stays whole; lines break only after a "·". */
+    .meta-part {
+        white-space: nowrap;
     }
 
 	/* Phones and tablets: text above the photo. The photo stays the same
