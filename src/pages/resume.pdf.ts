@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import type { APIRoute } from 'astro';
-import { credits, creditYear } from '../data/credits';
+import { credits, creditYear, typeOrder } from '../data/credits';
 import { gear } from '../data/gear';
 
 // One-page US Letter resume built at build time from the same data as the site (resume.json via
@@ -30,12 +30,14 @@ const SIZES = [8, 7.75, 7.5, 7.25, 7];
 const MIN_SIZE = 7;
 const LINE_GAP = 1;
 
-/** Shorter role names, PDF only: "1st Assistant Camera - B Cam" -> "1st AC (B Cam)". */
+/** Shorter role names, PDF only: "1st Assistant Camera - B Cam" -> "1st AC (B)". */
 const abbreviate = (role: string) =>
 	role
 		.replace('1st Assistant Camera', '1st AC')
 		.replace('2nd Assistant Camera', '2nd AC')
 		.replace('Director of Photography', 'DP')
+		.replace('Camera Operator', 'Cam Op')
+		.replace(/\s*-\s*([AB]) Cam(era)?$/, ' ($1)')
 		.replace(/\s*-\s*(.+)$/, ' ($1)');
 
 const newDoc = () => {
@@ -51,21 +53,24 @@ const newDoc = () => {
 	return doc;
 };
 
-type Entry = { kind: 'year'; year: string } | { kind: 'credit'; title: string; meta: string };
+type Entry = { kind: 'heading'; label: string } | { kind: 'credit'; title: string; meta: string };
 
+// Grouped by job type in the same order as the site's filter chips, newest first within each.
 const entries: Entry[] = [];
-for (const year of [...new Set(credits.map((c) => creditYear(c.date)))]) {
-	entries.push({ kind: 'year', year });
-	for (const c of credits.filter((x) => creditYear(x.date) === year)) {
-		entries.push({ kind: 'credit', title: c.title, meta: `${c.type} · ${abbreviate(c.role)}` });
+for (const type of typeOrder) {
+	const group = credits.filter((c) => c.type === type);
+	if (group.length === 0) continue;
+	entries.push({ kind: 'heading', label: type });
+	for (const c of group) {
+		entries.push({ kind: 'credit', title: c.title, meta: `${creditYear(c.date)} · ${abbreviate(c.role)}` });
 	}
 }
 
 /** Draw one entry at (x, y) and return its height. */
 const drawEntry = (doc: PDFKit.PDFDocument, entry: Entry, x: number, y: number, size: number) => {
 	const metaSize = Math.max(MIN_SIZE, size - 0.5);
-	if (entry.kind === 'year') {
-		doc.font('heading').fontSize(size + 2).fillColor(color.text).text(entry.year, x, y + 3, { width: COLUMN_WIDTH, lineGap: 0 });
+	if (entry.kind === 'heading') {
+		doc.font('heading').fontSize(size + 2).fillColor(color.text).text(entry.label, x, y + 3, { width: COLUMN_WIDTH, lineGap: 0 });
 		const bottom = doc.y + 1;
 		doc.moveTo(x, bottom).lineTo(x + COLUMN_WIDTH, bottom).lineWidth(0.5).strokeColor(color.rule).stroke();
 		return bottom + 2 - y;
@@ -138,8 +143,8 @@ const buildPdf = async () => {
 		for (let i = 0; i < entries.length; i++) {
 			const entry = entries[i];
 			let h = measure(scratch, entry, size);
-			// A year heading stays with the credit under it.
-			const need = entry.kind === 'year' ? h + measure(scratch, entries[i + 1], size) : h;
+			// A heading stays with the credit under it.
+			const need = entry.kind === 'heading' ? h + measure(scratch, entries[i + 1], size) : h;
 			if (cy + need > creditsBottom) {
 				col++;
 				cy = y;
