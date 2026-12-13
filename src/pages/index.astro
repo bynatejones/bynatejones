@@ -124,8 +124,10 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
         }
     }
 
-	/* Phones and tablets: text above a full-width photo. The yellow box's
-	   padding (.header in global.css) sets the gap to its edges. */
+	/* Phones and tablets: text above the photo. The photo stays the same
+	   square size as on desktop (280px), centred, and only shrinks when the
+	   box is narrower than that. The yellow box's padding (.header in
+	   global.css) sets the gap to its edges. */
 	.hero {
 		display: flex;
 		flex-direction: column;
@@ -139,9 +141,10 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 
 	.nate-photo img {
 		display: block;
-		width: 100%;
+		width: min(100%, 280px);
+		margin-inline: auto;
 		height: auto;
-		aspect-ratio: 3 / 2;
+		aspect-ratio: 1;
 		object-fit: cover;
 		object-position: top;
 		border-radius: 0.5rem;
@@ -160,7 +163,6 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 
 		.nate-photo img {
 			width: clamp(200px, 22vw, 280px);
-			aspect-ratio: 1;
 		}
 	}
 </style>
