@@ -9,8 +9,11 @@ import { featured } from '../data/featured';
 			featured.map(({ title, type, role, logos }) => (
 				<li class="featured-card card-panel">
 					<div class:list={['featured-logos', { pair: logos.length > 1 }]}>
-						{logos.map(({ src, treatment }) => (
-							<img class={`logo-${treatment}`} src={src} alt="" loading="lazy" />
+						{logos.map(({ src, treatment }, i) => (
+							<>
+								{i > 0 && <span class="collab-x" aria-hidden="true">x</span>}
+								<img class={`logo-${treatment}`} src={src} alt="" loading="lazy" />
+							</>
 						))}
 					</div>
 					<div class="featured-text">
@@ -64,8 +67,18 @@ import { featured } from '../data/featured';
 
 	/* Two logos side by side, each smaller. */
 	.pair img {
-		max-width: 46%;
+		max-width: 40%;
 		max-height: 80%;
+	}
+
+	/* "x" between collab logos, like the "x" in the credit titles. */
+	.collab-x {
+		flex: none;
+		font-family: var(--font-brand);
+		font-size: var(--text-base);
+		font-weight: 500;
+		line-height: 1;
+		color: var(--text-muted);
 	}
 
 	/* Recolour every logo to white or light grey. */
