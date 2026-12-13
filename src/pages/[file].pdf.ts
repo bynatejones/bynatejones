@@ -1,12 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
-import type { APIRoute } from 'astro';
+import type { APIRoute, GetStaticPaths } from 'astro';
 import { credits, creditYear, typeOrder } from '../data/credits';
 import { gear } from '../data/gear';
+import { resumeSlug } from '../data/resume-file';
 
 // One-page US Letter resume built at build time from the same data as the site (resume.json via
-// credits.ts, and gear.ts), so it can't drift. Served as /resume.pdf.
+// credits.ts, and gear.ts), so it can't drift. Served at /<resumeSlug>.pdf and /resume.pdf
+// (same bytes, see data/resume-file.ts).
 
 const PAGE = { width: 612, height: 792 };
 const MARGIN = 28;
@@ -30,22 +32,22 @@ const SIZES = [8, 7.75, 7.5, 7.25, 7];
 const MIN_SIZE = 7;
 const LINE_GAP = 1;
 
-/** Shorter role names, PDF only: "1st Assistant Camera - B Cam" -> "1st AC (B)". */
+/** Shorter role names, PDF only: "1st Assistant Camera – B Cam" -> "1st AC (B)". */
 const abbreviate = (role: string) =>
 	role
 		.replace('1st Assistant Camera', '1st AC')
 		.replace('2nd Assistant Camera', '2nd AC')
 		.replace('Director of Photography', 'DP')
 		.replace('Camera Operator', 'Cam Op')
-		.replace(/\s*-\s*([AB]) Cam(era)?$/, ' ($1)')
-		.replace(/\s*-\s*(.+)$/, ' ($1)');
+		.replace(/\s*[–-]\s*([AB]) Cam(era)?$/, ' ($1)')
+		.replace(/\s*[–-]\s*(.+)$/, ' ($1)');
 
 const newDoc = () => {
 	const doc = new PDFDocument({
 		size: [PAGE.width, PAGE.height],
 		margins: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN },
 		bufferPages: true,
-		info: { Title: 'Nate Jones - Resume', Author: 'Nate Jones' },
+		info: { Title: 'Nate Jones – 1st Assistant Camera Resume', Author: 'Nate Jones' },
 	});
 	doc.registerFont('heading', fonts.heading);
 	doc.registerFont('body', fonts.body);
@@ -182,6 +184,8 @@ const buildPdf = async () => {
 	doc.end();
 	return done;
 };
+
+export const getStaticPaths: GetStaticPaths = () => [{ params: { file: resumeSlug } }];
 
 export const GET: APIRoute = async () => {
 	const pdf = await buildPdf();

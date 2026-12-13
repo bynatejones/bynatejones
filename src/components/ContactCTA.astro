@@ -1,6 +1,7 @@
 ---
 import CallToAction from './CallToAction.astro';
 import Icon from './Icon.astro';
+import { resumeHref } from '../data/resume-file';
 ---
 
 <aside class="contact">
@@ -9,11 +10,11 @@ import Icon from './Icon.astro';
 		<p>Available for features, commercials and music videos in LA and beyond</p>
 	</div>
 	<div class="cta-row">
-		<CallToAction href="mailto:nate@bynatejones.com">
+		<CallToAction href="mailto:nate@bynatejones.com" copyEmail>
 			Email
 			<Icon icon="paper-plane-tilt" size="1.2em" />
 		</CallToAction>
-		<CallToAction href="/resume.pdf" variant="secondary" newTab>Resume</CallToAction>
+		<CallToAction href={resumeHref} variant="secondary" newTab>Resume</CallToAction>
 	</div>
 </aside>
 

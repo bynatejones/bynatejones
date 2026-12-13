@@ -24,8 +24,8 @@ const groups: { title: string; credit?: string; stills: Still[] }[] = [
 		],
 	},
 	{
-		title: "Austin Gold - 'I'm Waiting'",
-		credit: "Austin Gold - 'I'm Waiting'",
+		title: "Austin Gold – ‘I’m Waiting’",
+		credit: "Austin Gold – ‘I’m Waiting’",
 		stills: [
 			{ file: 'imwaiting01.jpg', alt: "Low-angle shot of a silver-slippered pair of feet beside a boxer in a dark warehouse, from I'm Waiting" },
 			{ file: 'imwaiting04.jpg', alt: "Two shirtless boxers sparring in front of a bright backlight, from I'm Waiting" },
