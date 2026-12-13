@@ -234,13 +234,15 @@ import { resumeHref } from '../data/resume-file';
         color: var(--text-muted);
     }
 
-    /* One column on phones; from there as many columns as fit (about 3 at 1200px). */
+    /* As many columns as fit, at least 15rem each and never more than 3: one column on phones,
+       two from large phones in landscape / small tablets, three on desktop. */
     .credits-list {
+        --gap: var(--space-10);
         list-style: none;
         padding: 0;
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-        column-gap: var(--space-10);
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, max(15rem, (100% - 2 * var(--gap)) / 3)), 1fr));
+        column-gap: var(--gap);
     }
 
     .credits-list[hidden],
@@ -306,13 +308,26 @@ import { resumeHref } from '../data/resume-file';
 	@media (min-width: 50em) {
 		.hero {
 			display: grid;
-			grid-template-columns: 1fr auto;
-			align-items: center;
+			/* Photo column width = the text column's usual height (badge row, tagline, location,
+			   buttons), so the photo is square when the tagline fits on one line. */
+			grid-template-columns: 1fr 10.75rem;
+			align-items: stretch;
 			gap: var(--space-12);
 		}
 
+		/* The photo is exactly as tall as the text column: the box takes the row's height (set by
+		   the text) and the image fills it without adding any height of its own. Where the
+		   tagline wraps (narrow desktops) the photo becomes a little taller than wide. */
+		.nate-photo {
+			position: relative;
+			height: 100%;
+		}
+
 		.nate-photo img {
-			width: clamp(200px, 22vw, 280px);
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
 		}
 	}
 </style>
