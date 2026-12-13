@@ -11,15 +11,15 @@ interface Props {
 const {
 	title = 'Nate Jones',
 	description = 'ICG 600 1st AC and DP. Credits include Netflix, Warner Bros., Amazon, Nike. Los Angeles based.',
-	image = '/assets/nate-profile-2.jpg',
+	image = '/assets/og-card.png',
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
-// Size of the default og image (public/assets/nate-profile-2.jpg).
-const imageWidth = '1326';
-const imageHeight = '746';
-const imageAlt = 'Portrait of Nate Jones, 1st Assistant Camera';
+// Size of the default og image (public/assets/og-card.png, a capture of the home page card).
+const imageWidth = '1200';
+const imageHeight = '630';
+const imageAlt = 'Nate Jones, ICG 600 1st Assistant Camera, Cinematographer, Colorist. Los Angeles, travel-ready.';
 
 const person = {
 	'@context': 'https://schema.org',
@@ -28,7 +28,7 @@ const person = {
 	url: 'https://www.bynatejones.com/',
 	jobTitle: '1st Assistant Camera',
 	email: 'mailto:nate@bynatejones.com',
-	image: imageURL.href,
+	image: new URL('/assets/nate-profile-2.jpg', Astro.site).href,
 	address: {
 		'@type': 'PostalAddress',
 		addressLocality: 'Los Angeles',
@@ -64,5 +64,6 @@ const person = {
 <script type="application/ld+json" set:html={JSON.stringify(person)} />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <Font cssVariable="--font-rubik" preload={[{ weight: 500, style: 'normal' }]} />
 <Font cssVariable="--font-public-sans" preload={[{ weight: 400, style: 'normal' }]} />
