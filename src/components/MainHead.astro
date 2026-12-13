@@ -16,6 +16,28 @@ const {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 const imageURL = new URL(image, Astro.site);
+// Size of the default og image (public/assets/nate-profile-2.jpg).
+const imageWidth = '1326';
+const imageHeight = '746';
+const imageAlt = 'Portrait of Nate Jones, 1st Assistant Camera';
+
+const person = {
+	'@context': 'https://schema.org',
+	'@type': 'Person',
+	name: 'Nate Jones',
+	url: 'https://www.bynatejones.com/',
+	jobTitle: '1st Assistant Camera',
+	email: 'mailto:nate@bynatejones.com',
+	image: imageURL.href,
+	address: {
+		'@type': 'PostalAddress',
+		addressLocality: 'Los Angeles',
+		addressRegion: 'CA',
+		addressCountry: 'US',
+	},
+	memberOf: { '@type': 'Organization', name: 'IATSE Local 600' },
+	sameAs: ['https://instagram.com/bynatejones', 'https://www.youtube.com/@bynatejones/videos'],
+};
 ---
 
 <meta charset="UTF-8" />
@@ -28,13 +50,18 @@ const imageURL = new URL(image, Astro.site);
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:image" content={imageURL} />
+<meta property="og:image:width" content={imageWidth} />
+<meta property="og:image:height" content={imageHeight} />
+<meta property="og:image:alt" content={imageAlt} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={imageURL} />
+<meta name="twitter:image:alt" content={imageAlt} />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
 <title>{title}</title>
+<script type="application/ld+json" set:html={JSON.stringify(person)} />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <Font cssVariable="--font-rubik" preload={[{ weight: 500, style: 'normal' }]} />

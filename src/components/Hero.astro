@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import Icon from './Icon.astro';
 
 interface Props {
 	title: string;
@@ -21,7 +22,12 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 			<h1 class="title page-title">{title}</h1>
 		</div>
 		{tagline && <p class="tagline">{tagline}</p>}
-        {taglinetwo && <p class="taglinetwo accent-fill">{taglinetwo}</p>}
+		{taglinetwo && (
+			<p class="taglinetwo">
+				<Icon icon="map-pin" color="var(--accent-regular)" size="1.25em" />
+				<span>{taglinetwo}</span>
+			</p>
+		)}
 	</div>
 	<slot />
 </div>
@@ -53,6 +59,13 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 		flex: none;
 	}
 
+	/* Trim the text boxes to the letters (cap height to baseline), so the --space-4 gaps are the
+	   gaps you see; without it the all-caps name leaves empty descender space below it. */
+	.title,
+	.tagline {
+		text-box: trim-both cap alphabetic;
+	}
+
 	.title {
 		overflow-wrap: anywhere;
 		white-space: pre-line;
@@ -66,15 +79,17 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 		text-wrap: balance;
 	}
 
-	/* Pill chip under the tagline. */
+	/* Location line under the tagline: plain text with a pin, so it doesn't read as a button. */
 	.taglinetwo {
-		font-size: clamp(0.72rem, 3.4vw, 1.05rem);
-		font-weight: 800;
-		white-space: pre-line;
-		text-wrap: balance;
-		padding: var(--space-2) var(--space-4);
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
 		width: fit-content;
-		border-radius: var(--radius-pill);
+		font-size: clamp(0.8rem, 3.4vw, 1rem);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		line-height: 1.2;
+		color: var(--gray-100);
 	}
 
 	@media (min-width: 50em) {
@@ -85,6 +100,8 @@ const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Ast
 		.badge {
 			width: 3.5rem;
 			height: 3.5rem;
+			/* Taller than the trimmed name; let it overhang so it doesn't push the tagline down. */
+			margin-block: -0.375rem;
 		}
 
 		.start {
