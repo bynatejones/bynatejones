@@ -21,14 +21,13 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
                     align="start"
                 >
                 </Hero>
-                <div class="nate-photo" style="text-align: right;">
+                <div class="nate-photo">
                     <img
                         alt="Nate Jones portrait photo"
                         src="/assets/nate-profile-2.jpg"
                         width="250"
                         height="250"
                         fetchpriority="high"
-                        style="width: 250px; height: 250px; object-fit: cover; text-align: right;"
                     />
                 </div>
             </header>
@@ -125,30 +124,43 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
         }
     }
 
+	/* Phones and tablets: text above a full-width photo. The yellow box's
+	   padding (.header in global.css) sets the gap to its edges. */
 	.hero {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 2rem;
+		gap: 1.5rem;
 	}
 
-	.hero img {
-		aspect-ratio: 1.2 / 1;
+	.nate-photo {
+		width: 100%;
+	}
+
+	.nate-photo img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 3 / 2;
 		object-fit: cover;
 		object-position: top;
-		border-radius: 0.7rem;
+		border-radius: 0.5rem;
 	}
 
+	/* Desktop: text on the left, square photo on the right, both centred
+	   vertically, so the photo sits the same distance from the top, right
+	   and bottom of the box. */
 	@media (min-width: 50em) {
 		.hero {
 			display: grid;
-			grid-template-columns: 6fr 4fr;
-			padding-inline: 2.5rem;
-			gap: 3.75rem;
+			grid-template-columns: 1fr auto;
+			align-items: center;
+			gap: 3rem;
 		}
 
-		.hero img {
-			border-radius: 0.5rem;
+		.nate-photo img {
+			width: clamp(200px, 22vw, 280px);
+			aspect-ratio: 1;
 		}
 	}
 </style>

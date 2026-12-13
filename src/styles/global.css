@@ -262,33 +262,19 @@ h5 {
 	.lg\:gap-48 {
 		gap: 12rem;
 	}
-	
-	.nate-photo img {
-		aspect-ratio: unset !important;
-	}
 }
 
-@media only screen and (max-width: 775px) {
-
-    .nate-photo {
-        margin: auto;
-        width: 100% !important;
-        max-width: 1326px;
-    }
-
-    .nate-photo img {
-        margin: auto;
-        width: 100% !important;
-        max-width: 1326px;
-		aspect-ratio: unset !important;
-    }
+/* Below the 50em desktop breakpoint (same one the nav and hero use). */
+@media (max-width: 49.99em) {
 
     .tagline {
         margin-top: 0.5rem;
+        text-wrap: balance;
     }
 
     .taglinetwo {
         text-align: center;
+        text-wrap: balance;
         margin: auto;
         margin-top: 0.8rem;
     }
@@ -296,12 +282,18 @@ h5 {
     .hero-stack {
         margin-top: 2rem;
     }
+
+    /* Inside the yellow box the box padding already spaces the text. */
+    .header .hero-stack {
+        margin-top: 0;
+    }
 }
 
 
 .header {
     background-color: #141926;
-    padding: 0.5rem 0rem;
+    /* Same gap on all four sides of the hero text and photo; smaller on phones. */
+    padding: clamp(1.25rem, 4vw, 2rem);
     border-radius: 12px;
     box-shadow: 0px 8px 24px #0e0c02;
     border: 6px solid #f0c91d;
