@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import { gear } from '../data/gear';
+---
+
+<BaseLayout title="Gear | Nate Jones" description="Owned camera kit available to rent on jobs: Teradek, SmallHD, Hollyland and more.">
+	<main class="wrapper center stack gap-8">
+		<Hero title="Gear" tagline="Equipment I own and rent out on the jobs I work" align="start" />
+
+		<div class="gear-groups">
+			{
+				gear.map(({ group, items }) => (
+					<section class="gear-group card-panel stack gap-4">
+						<h2 class="group-title">{group}</h2>
+						<ul class="gear-list">
+							{items.map((item) => <li>{item}</li>)}
+						</ul>
+					</section>
+				))
+			}
+		</div>
+	</main>
+</BaseLayout>
+
+<style>
+	.gear-groups {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+
+	.gear-list {
+		list-style: none;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.gear-list li {
+		padding-block: var(--space-2);
+		border-bottom: var(--border-thin) solid var(--gray-800);
+		color: var(--gray-0);
+		overflow-wrap: anywhere;
+	}
+
+	.gear-list li:last-child {
+		border-bottom: 0;
+	}
+
+	@media (min-width: 50em) {
+		.gear-groups {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+</style>

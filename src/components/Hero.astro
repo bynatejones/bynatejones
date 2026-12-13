@@ -1,18 +1,25 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
 interface Props {
 	title: string;
-    icon?: string;
+	icon?: ImageMetadata;
+	iconAlt?: string;
 	tagline?: string;
     taglinetwo?: string;
 	align?: 'start' | 'center';
 }
 
-const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
+const { align = 'center', icon, iconAlt = '', tagline, taglinetwo, title } = Astro.props;
 ---
 
 <div class:list={['hero stack gap-4', align]}>
-	<div class="stack gap-2 hero-stack">
-        <h1 class="title">{title}</h1>
+	<div class="stack gap-4 hero-stack">
+		<div class="title-row">
+			{icon && <Image class="badge" src={icon} alt={iconAlt} width={112} height={112} densities={[1, 2]} loading="eager" />}
+			<h1 class="title page-title">{title}</h1>
+		</div>
 		{tagline && <p class="tagline">{tagline}</p>}
         {taglinetwo && <p class="taglinetwo accent-fill">{taglinetwo}</p>}
 	</div>
@@ -20,61 +27,54 @@ const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
 </div>
 
 <style>
+	/* One vertical rhythm for everything in the hero: --space-4 between rows. */
 	.hero {
 		font-size: var(--text-lg);
 		text-align: center;
 		width: 100%;
 	}
 
+	.hero-stack {
+		align-items: center;
+	}
+
+	.title-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-3);
+	}
+
+	/* Union card badge next to the name: 44px on phones, 56px from the desktop breakpoint. */
+	.badge {
+		width: 2.75rem;
+		height: 2.75rem;
+		flex: none;
+	}
+
 	.title {
-		margin-inline: auto;
-		font-size: clamp(1.75rem, 10vw, 4rem);
 		overflow-wrap: anywhere;
-		color: var(--gray-0);
 		white-space: pre-line;
-		width: fit-content;
-		display: inline;
 	}
 
 	.tagline {
-		margin-inline: auto;
 		font-size: clamp(1.05rem, 4.5vw, 1.3rem);
 		font-weight: 700;
 		color: var(--accent-regular);
 		white-space: pre-line;
+		text-wrap: balance;
 	}
 
+	/* Pill chip under the tagline. */
 	.taglinetwo {
-		font-size: clamp(0.95rem, 4vw, 1.2rem);
+		font-size: clamp(0.72rem, 3.4vw, 1.05rem);
 		font-weight: 800;
 		white-space: pre-line;
-		padding: 0.2rem 0.7rem;
+		text-wrap: balance;
+		padding: var(--space-2) var(--space-4);
 		width: fit-content;
-		border-radius: var(--radius-sm);
-	}
-
-	/* Below the desktop breakpoint. */
-	@media (max-width: 49.99em) {
-		.tagline {
-			margin-top: var(--space-2);
-			text-wrap: balance;
-		}
-
-		.taglinetwo {
-			text-align: center;
-			text-wrap: balance;
-			margin: auto;
-			margin-top: 0.8rem;
-		}
-
-		.hero-stack {
-			margin-top: var(--space-8);
-		}
-
-		/* Inside the yellow box the box padding already spaces the text. */
-		:global(.card-accent) .hero-stack {
-			margin-top: 0;
-		}
+		border-radius: var(--radius-pill);
 	}
 
 	@media (min-width: 50em) {
@@ -82,13 +82,21 @@ const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
 			font-size: var(--text-sm);
 		}
 
+		.badge {
+			width: 3.5rem;
+			height: 3.5rem;
+		}
+
 		.start {
 			text-align: start;
 		}
 
-		.start .title,
-		.start .tagline {
-			margin-inline: unset;
+		.start .hero-stack {
+			align-items: flex-start;
+		}
+
+		.start .title-row {
+			justify-content: flex-start;
 		}
 	}
 </style>

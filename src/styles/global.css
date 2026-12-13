@@ -106,8 +106,8 @@
 	/* Fonts */
 	--font-system: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
 		Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-	--font-body: 'Public Sans', var(--font-system);
-	--font-brand: Rubik, var(--font-system);
+	--font-body: var(--font-public-sans), var(--font-system);
+	--font-brand: var(--font-rubik), var(--font-system);
 
 	/* Transitions */
 	--theme-transition: 0.2s ease-in-out;
@@ -115,13 +115,8 @@
 
 /* ---- Base ---- */
 
-html,
 body {
-	height: 100%;
-	overflow-x: hidden;
-}
-
-body {
+	overflow-x: clip;
 	background-color: var(--gray-999);
 	color: var(--gray-200);
 	font-family: var(--font-body);
@@ -158,6 +153,24 @@ h5 {
 
 h1 {
 	font-size: var(--text-5xl);
+}
+
+/* Page title (Portfolio, Gear, Resume, home name): same size on every page. */
+.page-title {
+	font-size: clamp(1.75rem, 10vw, 4rem);
+	color: var(--gray-0);
+}
+
+/* Section heading (Featured credits, Credits, Contact). */
+.section-title {
+	font-size: clamp(1.5rem, 6vw, var(--text-2xl));
+	color: var(--gray-100);
+}
+
+/* Heading for a group inside a section (portfolio project, gear group). */
+.group-title {
+	font-size: var(--text-xl);
+	color: var(--accent-regular);
 }
 
 h2 {
@@ -247,18 +260,141 @@ h5 {
 	border: var(--border-box) solid var(--accent-regular);
 }
 
+/* Dark panel with a thin border (featured credits, gear groups). */
+.card-panel {
+	padding: var(--space-4);
+	background-color: var(--gray-900);
+	border: var(--border-thin) solid var(--gray-800);
+	border-radius: var(--radius-lg);
+}
+
 /* Thin yellow rule between page sections. */
 .divider {
-	margin-block: var(--space-4);
+	margin-block: 0;
 	border: 0;
 	border-top: var(--border-thin) solid var(--accent-regular);
 }
 
-/* Yellow outlined link button (social links in the nav and footer). */
+/* Yellow outlined link button (social icon links in the nav). */
 .social-link {
 	color: var(--accent-regular);
 	font-size: var(--text-base);
 	border: var(--border-thin) solid var(--accent-regular);
-	border-radius: var(--radius-sm);
+	border-radius: var(--radius-pill);
 	padding: 0.7rem 1.3rem;
+}
+
+/* Row of buttons: wraps, centred on phones, left-aligned in the desktop hero. */
+.cta-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: var(--space-3);
+}
+
+/* Phones: two buttons share a row if they fit, otherwise they stack at the same width. */
+@media (max-width: 35.99em) {
+	.cta-row > .btn {
+		flex: 1 1 8rem;
+		max-width: 12rem;
+	}
+}
+
+@media (min-width: 50em) {
+	.cta-row.start {
+		justify-content: flex-start;
+	}
+}
+
+/* Pill button for filters: grey by default, yellow pill when active (same look as the nav). */
+.chip {
+	display: inline-flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	padding: 0.5rem 1rem;
+	border: 0;
+	border-radius: var(--radius-pill);
+	font: inherit;
+	font-family: var(--font-brand);
+	font-weight: 500;
+	font-size: var(--text-sm);
+	line-height: 1.2;
+	color: var(--gray-300);
+	background: radial-gradient(var(--gray-900), var(--gray-800) 150%);
+	cursor: pointer;
+	transition:
+		color var(--theme-transition),
+		background-color var(--theme-transition);
+}
+
+.chip:hover,
+.chip:focus-visible {
+	color: var(--gray-100);
+	background: var(--accent-subtle-overlay);
+}
+
+.chip[aria-pressed='true'] {
+	color: var(--black);
+	background: var(--accent-regular);
+}
+
+/* Buttons: one size for every call to action (hero, contact, 404). Primary is the
+   orange gradient with dark text; secondary is a yellow outline. */
+.btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 2.75rem;
+	padding: var(--space-2) var(--space-6);
+	font: inherit;
+	font-family: var(--font-brand);
+	font-weight: 500;
+	font-size: var(--text-base);
+	line-height: 1.1;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+	border: var(--border-thin) solid transparent;
+	border-radius: var(--radius-pill);
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.btn-primary {
+	color: var(--black);
+	background: var(--gradient-accent-orange);
+	background-origin: border-box;
+	box-shadow: var(--shadow-md);
+}
+
+/* Darkening overlay for the primary hover. */
+.btn-primary::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	transition: background-color var(--theme-transition);
+	mix-blend-mode: overlay;
+}
+
+.btn-primary:hover::after,
+.btn-primary:focus-visible::after {
+	background-color: hsla(var(--gray-999-basis), 0.3);
+}
+
+.btn-secondary {
+	color: var(--accent-regular);
+	background: transparent;
+	border-color: var(--accent-regular);
+	transition:
+		color var(--theme-transition),
+		background-color var(--theme-transition);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+	color: var(--black);
+	background-color: var(--accent-regular);
 }

@@ -1,0 +1,144 @@
+---
+import { featured } from '../data/featured';
+---
+
+<section class="wrapper stack gap-4">
+	<h2 class="section-title">Featured credits</h2>
+	<ul class="featured-grid">
+		{
+			featured.map(({ title, type, role, logos }) => (
+				<li class="featured-card card-panel">
+					<div class:list={['featured-logos', { pair: logos.length > 1 }]}>
+						{logos.map(({ src, treatment }) => (
+							<img class={`logo-${treatment}`} src={src} alt="" loading="lazy" />
+						))}
+					</div>
+					<div class="featured-text">
+						<h3 class="featured-title">{title}</h3>
+						<p class="featured-meta">
+							{type} &middot; {role}
+						</p>
+					</div>
+				</li>
+			))
+		}
+	</ul>
+</section>
+
+<style>
+	/* Phones: one column of horizontal cards (logo left, text right). From 36em: 3 columns of
+	   stacked cards, 4 from 50em. */
+	.featured-grid {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-4);
+	}
+
+	.featured-card {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr);
+		column-gap: var(--space-4);
+		align-items: center;
+	}
+
+	/* Fixed-size logo area so the text lines up across cards whatever the logo's shape. */
+	.featured-logos {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+	}
+
+	.featured-logos img {
+		max-width: 100%;
+		max-height: 3rem;
+		width: auto;
+		height: auto;
+		object-fit: contain;
+	}
+
+	/* Two logos: stacked in the narrow phone box, side by side from 36em, each smaller. */
+	.pair {
+		flex-direction: column;
+	}
+
+	.pair img {
+		max-width: 100%;
+		max-height: 1.5rem;
+	}
+
+	/* Recolour every logo to white or light grey. */
+	.logo-silhouette {
+		filter: brightness(0) invert(1);
+	}
+
+	.logo-greyscale {
+		filter: grayscale(1) brightness(1.9) contrast(1.25);
+	}
+
+	.featured-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.featured-title {
+		font-family: var(--font-body);
+		font-size: var(--text-base);
+		font-weight: 700;
+		line-height: 1.25;
+		color: var(--gray-0);
+		overflow-wrap: anywhere;
+	}
+
+	.featured-meta {
+		font-size: 0.8rem;
+		color: var(--text-muted);
+		overflow-wrap: anywhere;
+	}
+
+	@media (min-width: 36em) {
+		.featured-grid {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		/* Stacked card: logo area on top, text pushed to the bottom so every card in a row
+		   lines up (cards in a row are equal height). */
+		.featured-card {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-4);
+		}
+
+		.featured-logos {
+			height: 4rem;
+		}
+
+		.featured-logos img {
+			max-width: 75%;
+			max-height: 100%;
+		}
+
+		.featured-text {
+			margin-top: auto;
+		}
+
+		.pair {
+			flex-direction: row;
+		}
+
+		.pair img {
+			max-width: 46%;
+			max-height: 80%;
+		}
+	}
+
+	@media (min-width: 50em) {
+		.featured-grid {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+</style>
