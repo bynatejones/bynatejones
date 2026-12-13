@@ -26,21 +26,23 @@ import { featured } from '../data/featured';
 </section>
 
 <style>
-	/* Phones: one column of horizontal cards (logo left, text right). From 36em: 3 columns of
-	   stacked cards, 4 from 50em. */
+	/* Phones: 2 columns of compact stacked cards (no meta line). From 36em: 3 columns, 4 from
+	   50em. */
 	.featured-grid {
 		list-style: none;
 		padding: 0;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr);
-		gap: var(--space-4);
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-3);
 	}
 
+	/* Logo area on top, text pushed to the bottom so every card in a row lines up (cards in a
+	   row are equal height). */
 	.featured-card {
-		display: grid;
-		grid-template-columns: 6.5rem minmax(0, 1fr);
-		column-gap: var(--space-4);
-		align-items: center;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		padding: var(--space-3);
 	}
 
 	/* Fixed-size logo area so the text lines up across cards whatever the logo's shape. */
@@ -49,24 +51,21 @@ import { featured } from '../data/featured';
 		align-items: center;
 		justify-content: center;
 		gap: var(--space-2);
+		height: 3rem;
 	}
 
 	.featured-logos img {
-		max-width: 100%;
-		max-height: 3rem;
+		max-width: 85%;
+		max-height: 100%;
 		width: auto;
 		height: auto;
 		object-fit: contain;
 	}
 
-	/* Two logos: stacked in the narrow phone box, side by side from 36em, each smaller. */
-	.pair {
-		flex-direction: column;
-	}
-
+	/* Two logos side by side, each smaller. */
 	.pair img {
-		max-width: 100%;
-		max-height: 1.5rem;
+		max-width: 46%;
+		max-height: 80%;
 	}
 
 	/* Recolour every logo to white or light grey. */
@@ -82,11 +81,12 @@ import { featured } from '../data/featured';
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-2);
+		margin-top: auto;
 	}
 
 	.featured-title {
 		font-family: var(--font-body);
-		font-size: var(--text-base);
+		font-size: var(--text-sm);
 		font-weight: 700;
 		line-height: 1.25;
 		color: var(--gray-0);
@@ -94,6 +94,7 @@ import { featured } from '../data/featured';
 	}
 
 	.featured-meta {
+		display: none;
 		font-size: 0.8rem;
 		color: var(--text-muted);
 		overflow-wrap: anywhere;
@@ -102,15 +103,12 @@ import { featured } from '../data/featured';
 	@media (min-width: 36em) {
 		.featured-grid {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: var(--space-4);
 		}
 
-		/* Stacked card: logo area on top, text pushed to the bottom so every card in a row
-		   lines up (cards in a row are equal height). */
 		.featured-card {
-			display: flex;
-			flex-direction: column;
-			align-items: stretch;
 			gap: var(--space-4);
+			padding: var(--space-4);
 		}
 
 		.featured-logos {
@@ -119,20 +117,14 @@ import { featured } from '../data/featured';
 
 		.featured-logos img {
 			max-width: 75%;
-			max-height: 100%;
 		}
 
-		.featured-text {
-			margin-top: auto;
+		.featured-title {
+			font-size: var(--text-base);
 		}
 
-		.pair {
-			flex-direction: row;
-		}
-
-		.pair img {
-			max-width: 46%;
-			max-height: 80%;
+		.featured-meta {
+			display: block;
 		}
 	}
 
