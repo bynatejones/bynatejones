@@ -1,7 +1,11 @@
-name: Deploy Backup to GitHub Pages
+name: Deploy to GitHub Pages
 on:
   push:
     branches: [ main ]
+  # Rebuild every January 1st so the resume PDF file name picks up the new year
+  # (08:00 UTC = midnight Pacific).
+  schedule:
+    - cron: "0 8 1 1 *"
   workflow_dispatch:
 
 permissions:
