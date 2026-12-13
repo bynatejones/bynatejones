@@ -90,47 +90,40 @@ import { credits, formatDate, typeCounts } from '../data/credits';
                     ))
                 }
             </ul>
-            <button type="button" id="show-all" class="btn btn-secondary show-all" hidden>
-                Show all {credits.length} credits
-            </button>
         </main>
     </div>
 </BaseLayout>
 
 <script>
-    // Without JS the toolbar, status line and button stay hidden and the full list shows.
-    const CAP = 20;
+    // Without JS the toolbar and status line stay hidden and the full list shows.
     const section = document.querySelector<HTMLElement>('#credits')!;
     const toolbar = section.querySelector<HTMLElement>('#toolbar')!;
     const search = section.querySelector<HTMLInputElement>('#credit-search')!;
     const chips = [...toolbar.querySelectorAll<HTMLButtonElement>('.chip')];
     const status = section.querySelector<HTMLElement>('#credits-status')!;
     const list = section.querySelector<HTMLElement>('#credits-list')!;
-    const showAll = section.querySelector<HTMLButtonElement>('#show-all')!;
     const rows = [...list.querySelectorAll<HTMLElement>('.credit')];
     const total = rows.length;
 
     let type = '';
-    let expanded = false;
 
     function update() {
         const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-        const capped = !type && !terms.length && !expanded;
-        let matches = 0;
         let shown = 0;
         rows.forEach((row) => {
             const match =
                 (!type || row.dataset.type === type) &&
                 terms.every((term) => row.dataset.search!.includes(term));
-            if (match) matches++;
-            const visible = match && !(capped && matches > CAP);
-            if (visible) shown++;
-            row.hidden = !visible;
+            if (match) shown++;
+            row.hidden = !match;
         });
         list.hidden = shown === 0;
-        showAll.hidden = !capped || matches <= CAP;
         status.textContent =
-            shown === 0 ? 'No credits match' : `Showing ${shown} of ${total} credits`;
+            shown === 0
+                ? 'No credits match'
+                : shown === total
+                  ? `${total} credits`
+                  : `Showing ${shown} of ${total} credits`;
     }
 
     chips.forEach((chip) => {
@@ -142,10 +135,6 @@ import { credits, formatDate, typeCounts } from '../data/credits';
         });
     });
     search.addEventListener('input', update);
-    showAll.addEventListener('click', () => {
-        expanded = true;
-        update();
-    });
 
     // Arrow at the right edge of the chip row while there are more chips to swipe to.
     const filters = toolbar.querySelector<HTMLElement>('.filters')!;
@@ -237,14 +226,6 @@ import { credits, formatDate, typeCounts } from '../data/credits';
     .credits-status {
         font-size: var(--text-sm);
         color: var(--text-muted);
-    }
-
-    .show-all {
-        align-self: center;
-    }
-
-    .show-all[hidden] {
-        display: none;
     }
 
     /* One column on phones; from there as many columns as fit (about 3 at 1200px). */
