@@ -242,12 +242,6 @@ h5 {
 	border-width: 0;
 }
 
-/* Yellow fill with black text. */
-.accent-fill {
-	color: var(--black);
-	background-color: var(--accent-regular);
-}
-
 /* ---- Shared components ---- */
 
 /* Dark card with the thick yellow border (home hero). Padding is the same on all four sides
