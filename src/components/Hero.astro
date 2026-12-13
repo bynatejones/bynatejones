@@ -14,7 +14,7 @@ const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
 	<div class="stack gap-2 hero-stack">
         <h1 class="title">{title}</h1>
 		{tagline && <p class="tagline">{tagline}</p>}
-        {taglinetwo && <p class="taglinetwo">{taglinetwo}</p>}
+        {taglinetwo && <p class="taglinetwo accent-fill">{taglinetwo}</p>}
 	</div>
 	<slot />
 </div>
@@ -23,44 +23,59 @@ const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
 	.hero {
 		font-size: var(--text-lg);
 		text-align: center;
-        width: 100% !important;
+		width: 100%;
 	}
 
 	.title {
-        /* max-width: 37ch; */
-        margin-inline: auto;
-        font-size: clamp(2.5rem, 10vw, 4rem);
-        overflow-wrap: anywhere;
-        color: #fff !important;
-        white-space: pre-line;
-        width: fit-content;
-        display: inline;
-    }
-    .tagline {
-        /* max-width: 37ch; */
-        margin-inline: auto;
-        font-size: clamp(1.05rem, 4.5vw, 1.3rem);
-        font-weight: 700;
-        color: #f0c91c !important;
-        white-space: pre-line;
-    }
+		margin-inline: auto;
+		font-size: clamp(1.75rem, 10vw, 4rem);
+		overflow-wrap: anywhere;
+		color: var(--gray-0);
+		white-space: pre-line;
+		width: fit-content;
+		display: inline;
+	}
 
-    .taglinetwo {
-        font-size: clamp(0.95rem, 4vw, 1.2rem);
-        font-weight: 800;
-        color: #000 !important;
-        white-space: pre-line;
-        background-color: #f0c91c;
-        padding: 0.2rem 0.7rem;
-        width: fit-content;
-        border-radius: 6px;
-    }
+	.tagline {
+		margin-inline: auto;
+		font-size: clamp(1.05rem, 4.5vw, 1.3rem);
+		font-weight: 700;
+		color: var(--accent-regular);
+		white-space: pre-line;
+	}
 
-    .hero-icon {
-        max-width: 50px;
-        width: fit-content;
-        display: inline-block;
-    }
+	.taglinetwo {
+		font-size: clamp(0.95rem, 4vw, 1.2rem);
+		font-weight: 800;
+		white-space: pre-line;
+		padding: 0.2rem 0.7rem;
+		width: fit-content;
+		border-radius: var(--radius-sm);
+	}
+
+	/* Below the desktop breakpoint. */
+	@media (max-width: 49.99em) {
+		.tagline {
+			margin-top: var(--space-2);
+			text-wrap: balance;
+		}
+
+		.taglinetwo {
+			text-align: center;
+			text-wrap: balance;
+			margin: auto;
+			margin-top: 0.8rem;
+		}
+
+		.hero-stack {
+			margin-top: var(--space-8);
+		}
+
+		/* Inside the yellow box the box padding already spaces the text. */
+		:global(.card-accent) .hero-stack {
+			margin-top: 0;
+		}
+	}
 
 	@media (min-width: 50em) {
 		.hero {
@@ -75,6 +90,5 @@ const { align = 'center', icon, tagline, taglinetwo, title } = Astro.props;
 		.start .tagline {
 			margin-inline: unset;
 		}
-
 	}
 </style>

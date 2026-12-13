@@ -18,18 +18,13 @@ const { href } = Astro.props;
 		gap: 0.8em;
 		color: var(--accent-text-over);
 		text-decoration: none;
+		font-size: var(--text-lg);
 		line-height: 1.1;
-		border-radius: 999rem;
+		border-radius: var(--radius-pill);
 		overflow: hidden;
 		background: var(--gradient-accent-orange);
 		box-shadow: var(--shadow-md);
 		white-space: nowrap;
-	}
-
-	@media (min-width: 20em) {
-		a {
-			font-size: var(--text-lg);
-		}
 	}
 
 	/* Overlay for hover effects. */
