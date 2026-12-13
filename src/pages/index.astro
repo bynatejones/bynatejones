@@ -36,7 +36,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 
         <BrandCloud />
 
-        <div style="max-width: 1200px; width: 90%; margin: 1rem auto;">
+        <div style="max-width: var(--content-width); width: 90%; margin: 1rem auto;">
             <hr style="border: 0; border-top: 2px solid #f0c91c;"/>
         </div>
         <main class="resume-wrapper wrapper">
@@ -57,9 +57,7 @@ const credits = [...ResumeData].sort((a, b) => parseInt(b.date) - parseInt(a.dat
 </BaseLayout>
 
 <style>
-    /* Same max width as the .header box above. */
     .resume-wrapper {
-        max-width: 1200px;
         padding-block: 1rem 3rem;
     }
 
